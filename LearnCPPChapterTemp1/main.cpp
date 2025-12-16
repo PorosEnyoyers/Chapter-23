@@ -1,21 +1,26 @@
+#include <functional> // std::reference_wrapper
 #include <iostream>
-#include <memory>
-
-void fun(const std::shared_ptr<int>* sp)
-{
-    std::cout << "in fun(): sp.use_count() == " << sp->use_count()
-        << " (object @ " << sp << ")\n";
-}
+#include <vector>
+#include <string>
 
 int main()
 {
-    auto sp1 = std::make_shared<int>(5);
-    std::cout << "in main(): sp1.use_count() == " << sp1.use_count()
-        << " (object @ " << sp1 << ")\n";
+    std::string tom{ "Tom" };
+    std::string berta{ "Berta" };
 
-    fun(&sp1);
+    std::vector<std::reference_wrapper<std::string>> names{ tom, berta }; // these strings are stored by reference, not value
 
-    std::cout << "in main(): sp1.use_count() == " << sp1.use_count()
-        << " (object @ " << sp1 << ")\n";
+    std::string jim{ "Jim" };
+
+    names.emplace_back(jim);
+
+    for (auto name : names)
+    {
+        // Use the get() member function to get the referenced string.
+        name.get() += " Beam";
+    }
+
+    std::cout << jim << '\n'; // prints Jim Beam
+
     return 0;
 }
