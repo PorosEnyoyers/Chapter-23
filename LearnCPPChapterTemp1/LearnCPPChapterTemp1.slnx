@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="LearnCPPChapterTemp1.vcxproj" />
+  <Project Path="LearnCPPChapterTemp1.vcxproj" Id="6650477c-71f3-434d-9df6-e2424c3c032a" />
 </Solution>
