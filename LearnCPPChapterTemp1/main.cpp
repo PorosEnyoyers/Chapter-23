@@ -1,6 +1,8 @@
 #include <iostream>
 #include <memory>
 #include <cassert>
+#include <initializer_list>
+#include <algorithm>
 
 template<typename T>
 class Array
@@ -18,8 +20,28 @@ public:
 		m_arr = std::make_unique<T[]>(length);
 	}
 
-	//destructor set to default cause unique_ptr handle memory automatically
-	~Array() = default;
+	//List constructor
+	Array(std::initializer_list<T> list) noexcept
+		: m_length { static_cast<int>(list.size()) }
+	{
+		assert(m_length > 0 && "Invalid array size!!!");
+		m_arr = std::make_unique<T[]>(m_length);
+		std::copy(list.begin(), list.end(), m_arr.get());
+	}
+
+	//list assignment
+	Array& operator=(std::initializer_list<T> list)
+	{
+		int length = static_cast<int>(list.size());
+		if (m_length != length)
+		{
+			m_length = length;
+			m_arr.reset();
+			m_arr = std::make_unique<T[]>(length);
+		}
+		std::copy(list.begin(), list.end(), m_arr.get());
+		return *this;
+	}
 
 	//copy constructor
 	Array(const Array& arr) :
@@ -111,7 +133,7 @@ public:
 		m_length = newLength;
 	}
 
-	void insertBefore(int value, int index)
+	void insertBefore(T value, int index)
 	{
 		assert(index >= 0 && index <= m_length);
 
@@ -138,7 +160,7 @@ public:
 			return;
 		}
 
-		std::unique_ptr<T[]> arr{std::make_unique<T[]>(m_length + 1)};
+		std::unique_ptr<T[]> arr{std::make_unique<T[]>(m_length - 1)};
 
 		std::copy_n(m_arr.get(), index, arr.get());
 
@@ -149,14 +171,16 @@ public:
 		--m_length;
 	}
 
-	void insertAtBeginning(int value) { insertBefore(value, 0); }
-	void insertAtEnd(int value) { insertBefore(value, m_length); }
+	void insertAtBeginning(T value) { insertBefore(value, 0); }
+	void insertAtEnd(T value) { insertBefore(value, m_length); }
 };
 
 int main()
 {
 	// Declare an array with 10 elements
-	Array<int> array(10);
+	Array<int> array{ 1,2,3,4,5,6,7,8,8,190 };
+
+	array = { 1,2,3,4,5,6,7,8,9,10 };
 
 	// Fill the array with numbers 1 through 10
 	for (int i{ 0 }; i < 10; ++i)
